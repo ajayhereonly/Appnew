@@ -1,17 +1,19 @@
 # ParikshaPrep Pro Android build
 
-This repository contains the Android build workflow. The full application source is not yet in this repository.
+This repository contains the GitHub Actions workflow for building the Android APK.
 
 ## Required source archive
 
-Upload the original Google AI Studio project ZIP to the repository root with this exact name:
+Upload the cleaned **ParikshaPrep-Pro-Fixed-Source.zip** archive to the repository root and name it exactly:
 
 `source-archive.zip`
 
-The workflow extracts the archive, installs dependencies, builds the React/Vite app, initializes Capacitor Android, compiles a debug APK, and publishes it as the `ParikshaPrep-Pro-debug-apk` Actions artifact.
+The archive must contain root-level `package.json`, `capacitor.config.ts`, `index.html`, `src/`, and `public/`.
+
+The workflow extracts the source, installs dependencies, builds the Vite app, initializes/synchronizes Capacitor Android, compiles a debug APK, and uploads it as the `ParikshaPrep-Pro-debug-apk` artifact.
 
 ## Build
 
-After `source-archive.zip` is pushed to `main`, GitHub Actions starts automatically. Open the Actions tab, select the latest **Build ParikshaPrep Pro Android APK** run, and download the APK artifact after the run succeeds.
+After `source-archive.zip` is pushed to `main`, GitHub Actions starts automatically. Open **Actions → Build ParikshaPrep Pro Android APK**, then download the APK from the successful run's **Artifacts** section.
 
-Requirements in the archive: root-level `package.json`, Vite build script, and the app source/assets. The original export ZIP has these files at its root.
+Do not commit `.env.local`, Gemini API keys, database passwords, OAuth client secrets, or Firebase service-account credentials.
