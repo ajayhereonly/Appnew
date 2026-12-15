@@ -5,10 +5,7 @@ on:
   push:
     branches: [main]
     paths:
-      - 'package.json'
-      - 'src/**'
-      - 'public/**'
-      - '.github/workflows/android-apk.yml'
+      - 'source-archive.zip'
 
 permissions:
   contents: read
@@ -17,36 +14,58 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout source
+      - name: Checkout source archive
         uses: actions/checkout@v4
+
+      - name: Verify and extract original app source
+        run: |
+          test -f source-archive.zip || { echo "::error::Upload the original project ZIP to the repository root as source-archive.zip"; exit 1; }
+          mkdir app
+          unzip -q source-archive.zip -d app
+          test -f app/package.json || { echo "::error::The ZIP must contain package.json at its root"; exit 1; }
+
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 22
+
       - name: Install project dependencies
+        working-directory: app
         run: npm install --no-audit --no-fund
+
       - name: Install Capacitor 8
-        run: npm install @capacitor/core@^8 @capacitor/cli@^8 @capacitor/android@^8
+        working-directory: app
+        run: npm install @capacitor/core@^8 @capacitor/cli@^8 @capacitor/android@^8 --no-audit --no-fund
+
       - name: Build web app
+        working-directory: app
         run: npm run build
+
       - name: Initialize Android wrapper if absent
+        working-directory: app
         run: |
           if [ ! -d android ]; then npx cap add android; fi
           npx cap sync android
+
       - name: Set up Java
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '21'
+
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
+
       - name: Build debug APK
-        working-directory: android
-        run: ./gradlew assembleDebug
+        working-directory: app/android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: ParikshaPrep-Pro-debug-apk
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          path: app/android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
