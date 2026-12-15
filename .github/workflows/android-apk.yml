@@ -6,6 +6,7 @@ on:
     branches: [main]
     paths:
       - 'source-archive.zip'
+      - '.github/workflows/android-apk.yml'
 
 permissions:
   contents: read
@@ -17,12 +18,13 @@ jobs:
       - name: Checkout source archive
         uses: actions/checkout@v4
 
-      - name: Verify and extract original app source
+      - name: Verify and extract app source
         run: |
-          test -f source-archive.zip || { echo "::error::Upload the original project ZIP to the repository root as source-archive.zip"; exit 1; }
+          test -f source-archive.zip || { echo "::error::Upload ParikshaPrep-Pro-Fixed-Source.zip to the repository root as source-archive.zip"; exit 1; }
           mkdir app
           unzip -q source-archive.zip -d app
-          test -f app/package.json || { echo "::error::The ZIP must contain package.json at its root"; exit 1; }
+          test -f app/package.json || { echo "::error::package.json is missing at the ZIP root"; exit 1; }
+          test -f app/capacitor.config.ts || { echo "::error::capacitor.config.ts is missing. Use the fixed source archive."; exit 1; }
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
@@ -33,9 +35,9 @@ jobs:
         working-directory: app
         run: npm install --no-audit --no-fund
 
-      - name: Install Capacitor 8
+      - name: Verify Capacitor configuration
         working-directory: app
-        run: npm install @capacitor/core@^8 @capacitor/cli@^8 @capacitor/android@^8 --no-audit --no-fund
+        run: npx cap --version
 
       - name: Build web app
         working-directory: app
